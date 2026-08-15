@@ -1,0 +1,16 @@
+:root {
+  color-scheme: light;
+
+  --font-sans: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+
+  --color-bg-start: #fff5fa;
+  --color-bg-end: #ffe6f0;
+  --color-bg-accent: rgba(244, 190, 214, 0.45);
+  --color-surface: rgba(255, 255, 255, 0.84);
+  --color-border: rgba(201, 146, 172, 0.22);
+  --color-shadow: rgba(129, 86, 109, 0.14);
+
+  --color-text-primary: #5b3850;
+  --color-text-secondary: #855f74;
+  --color-text-muted: #b67895;
+}
