@@ -50,7 +50,7 @@ Current backend dependencies:
 - `uvicorn[standard]`
 - `pydantic`
 - `python-multipart`
-- `PyMuPDF`
+- `PyMuPDF` for PDF text extraction
 
 Install them with:
 
@@ -59,6 +59,12 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+```
+
+If you want to install the PDF parser manually first, the package command is:
+
+```bash
+pip install pymupdf
 ```
 
 ### Likely Next Dependencies
@@ -149,5 +155,6 @@ uvicorn app.main:app --reload
 ## Installation Notes
 
 - The current MVP target is `PDF only`.
+- `PyMuPDF` is installed with `pip install pymupdf`, but it is already included in `backend/requirements.txt`.
 - If `PyMuPDF` gives installation issues on your machine, verify your Python version first.
 - Do not commit `.env`, `.venv`, `node_modules`, or build output folders.

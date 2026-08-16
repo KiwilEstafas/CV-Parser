@@ -17,3 +17,9 @@ python -m venv .venv
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
+
+## Dependencies
+
+- `PyMuPDF` is the library planned for PDF parsing in the MVP.
+- Manual install command: `pip install pymupdf`
+- Project install command: `pip install -r requirements.txt`
