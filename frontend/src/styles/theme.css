@@ -1,16 +1,36 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap");
+
 :root {
   color-scheme: light;
 
-  --font-sans: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  --font-sans: "Manrope", "Trebuchet MS", sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
 
-  --color-bg-start: #fff5fa;
-  --color-bg-end: #ffe6f0;
-  --color-bg-accent: rgba(244, 190, 214, 0.45);
-  --color-surface: rgba(255, 255, 255, 0.84);
-  --color-border: rgba(201, 146, 172, 0.22);
-  --color-shadow: rgba(129, 86, 109, 0.14);
+  --color-sage: #9eb2a4;
+  --color-moss: #bbbfb4;
+  --color-blush: #f5e4de;
+  --color-mist: #f1eeed;
+  --color-ink: #262626;
+  --color-canvas: #f8f4f1;
 
-  --color-text-primary: #5b3850;
-  --color-text-secondary: #855f74;
-  --color-text-muted: #b67895;
+  --color-text-primary: var(--color-ink);
+  --color-text-secondary: rgba(38, 38, 38, 0.72);
+  --color-text-muted: rgba(38, 38, 38, 0.54);
+
+  --color-border-soft: rgba(38, 38, 38, 0.1);
+  --color-border-strong: rgba(38, 38, 38, 0.2);
+  --color-shadow: rgba(38, 38, 38, 0.13);
+  --page-background-image: url("/assets/background-page.png");
+
+  --gradient-shell: linear-gradient(
+    135deg,
+    rgba(245, 228, 222, 0.96) 0%,
+    rgba(241, 238, 237, 0.98) 44%,
+    rgba(158, 178, 164, 0.56) 100%
+  );
+  --gradient-panel: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.54) 0%,
+    rgba(241, 238, 237, 0.82) 100%
+  );
 }

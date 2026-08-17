@@ -37,3 +37,12 @@ export type CVData = {
   skills: string[];
   warnings: string[];
 };
+
+export type ParseResponse = {
+  success: boolean;
+  data: CVData;
+  warnings: string[];
+  error?: string | null;
+};
+
+export type ExtraSectionKind = "skills" | "experience" | "education";

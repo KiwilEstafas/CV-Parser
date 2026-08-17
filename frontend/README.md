@@ -7,7 +7,37 @@ React application for uploading CVs, reviewing extracted data, and showing a red
 - Upload PDF files
 - Show extraction progress and errors
 - Render the redesigned profile layout
+- Render the right-side profile visual with Lottie JSON
 - Trigger PDF or image download
+
+## Dependencies
+
+- `react`
+- `react-dom`
+- `lottie-react`
+
+Install everything with:
+
+```bash
+npm install
+```
+
+## Visual Assets
+
+Place UI assets in `frontend/public/assets/`.
+
+Current animated profile asset:
+
+- `Person - profile.json` for the right-side profile visual rendered with Lottie
+
+Current background asset:
+
+- `background-page.png` for the page background
+
+Current upload-state assets:
+
+- `Scanner Animation.json` while the LLM is processing the CV
+- `Document.json` when the extraction is ready
 
 ## Run Locally
 
