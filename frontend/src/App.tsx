@@ -8,7 +8,7 @@ import {
 } from "./utils/cv";
 import type { CVData, ParseResponse } from "./types/cv";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
 
 export default function App() {
   const [cvData, setCvData] = useState<CVData | null>(null);

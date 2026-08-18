@@ -12,7 +12,7 @@ Upload a CV in PDF format, extract structured data, and present it in a redesign
 - Backend: FastAPI + Pydantic
 - PDF extraction target: PyMuPDF
 - PDF export target: Playwright + Chromium
-- Deployment target: Vercel or Netlify for the frontend, Render or Railway for the backend
+- Deployment target: Render as a single Docker web service
 
 ## Prerequisites
 
@@ -72,6 +72,24 @@ If you want to install the PDF parser manually first, the package command is:
 pip install pymupdf
 ```
 
+## Production Deployment
+
+The app is configured to deploy as a single public service:
+
+- FastAPI serves the API under `/api/*`
+- FastAPI also serves the built React app from `frontend/dist`
+- Render builds everything from the root `Dockerfile`
+- `render.yaml` provisions one public web service with a `/healthz` health check
+
+Required production environment variables:
+
+- `OPENROUTER_API_KEY`
+
+Optional environment variables:
+
+- `CORS_ORIGINS` for local split-origin development
+- `VITE_API_BASE_URL` only if you want the frontend to call a different API origin at build time
+
 ## Repository Structure
 
 ```text
@@ -126,6 +144,7 @@ copy .env.example .env
 Update the values as needed. For now, the most important one is:
 
 - `VITE_API_BASE_URL=http://localhost:8000`
+- `CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173`
 
 ### 2. Run the frontend
 
@@ -163,6 +182,15 @@ uvicorn app.main:app --reload
 4. The frontend renders the redesigned profile preview.
 5. The frontend sends `CVData` to `POST /api/export-pdf`.
 6. The backend generates and returns the final PDF file.
+
+## Render Deployment Steps
+
+1. Push this repository to GitHub.
+2. In Render, create a new Blueprint or Web Service from the repo.
+3. If using the Blueprint flow, Render will read `render.yaml`.
+4. Add `OPENROUTER_API_KEY` in the Render dashboard.
+5. Deploy and wait for `/healthz` to report healthy.
+6. Open the generated public URL and test upload plus PDF download.
 
 ## Installation Notes
 
