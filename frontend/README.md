@@ -16,6 +16,11 @@ React application for uploading CVs, reviewing extracted data, and showing a red
 - `react-dom`
 - `lottie-react`
 - `lucide-react`
+- `vitest`
+- `jsdom`
+- `@testing-library/react`
+- `@testing-library/jest-dom`
+- `@testing-library/user-event`
 
 Install everything with:
 
@@ -49,4 +54,16 @@ Current upload-state assets:
 ```bash
 npm install
 npm run dev
+```
+
+## Run Tests
+
+```bash
+npm run test
+```
+
+For a single non-watch run:
+
+```bash
+npm run test:run
 ```
