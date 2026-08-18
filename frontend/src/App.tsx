@@ -136,6 +136,7 @@ export default function App() {
           errorMessage={errorMessage}
           hasParsedData={hasParsedData}
           isDownloadDisabled={!cvData || isLoading || isDownloading}
+          isDownloading={isDownloading}
           isLoading={isLoading}
           onDownload={() => {
             void handleDownload();

@@ -88,6 +88,7 @@ export const es = {
     missingEducationTitle: "No se detectó educación",
     missingEducationDescription: "No se encontró educación en este CV.",
     downloadButton: "Descargar documento",
+    downloadingButton: "Descargando...",
     statusLabels: {
       entryIncomplete: "Datos incompletos",
       fieldMissing: "Sin dato",

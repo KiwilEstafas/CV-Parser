@@ -94,20 +94,25 @@ def build_resume_html(data: CVData) -> str:
 
       .page {{
         width: 210mm;
-        min-height: 297mm;
         margin: 0 auto;
-        padding: 14mm;
+        padding: 14mm 14mm 18mm;
         background: #f8f4f1;
       }}
 
       .document {{
-        display: grid;
-        gap: 22px;
+        display: block;
+      }}
+
+      .document > * + * {{
+        margin-top: 22px;
       }}
 
       .hero {{
-        display: grid;
-        gap: 12px;
+        display: block;
+      }}
+
+      .hero > * + * {{
+        margin-top: 12px;
       }}
 
       .profile-label, .contact-label {{
@@ -205,8 +210,7 @@ def build_resume_html(data: CVData) -> str:
       }}
 
       .main-stack {{
-        display: grid;
-        gap: 24px;
+        display: block;
       }}
 
       .career-section,
@@ -217,7 +221,7 @@ def build_resume_html(data: CVData) -> str:
       }}
 
       .education-section {{
-        margin-top: 4px;
+        margin-top: 28px;
         padding-top: 32px;
         border-top: 1px solid rgba(38, 38, 38, 0.1);
         background: #f8f4f1;
@@ -225,8 +229,7 @@ def build_resume_html(data: CVData) -> str:
 
       .timeline-list {{
         position: relative;
-        display: grid;
-        gap: 24px;
+        display: block;
       }}
 
       .timeline-list::before {{
@@ -241,10 +244,16 @@ def build_resume_html(data: CVData) -> str:
 
       .timeline-entry {{
         position: relative;
-        display: grid;
-        grid-template-columns: 64px minmax(0, 1fr);
-        gap: 24px;
+        display: block;
+        min-height: 52px;
+        padding-left: 88px;
+        page-break-inside: avoid;
         break-inside: avoid;
+        break-inside: avoid-page;
+      }}
+
+      .timeline-entry + .timeline-entry {{
+        margin-top: 24px;
       }}
 
       .timeline-entry::before {{
@@ -260,7 +269,10 @@ def build_resume_html(data: CVData) -> str:
       }}
 
       .timeline-year {{
-        padding-top: 2px;
+        position: absolute;
+        top: 2px;
+        left: 0;
+        width: 64px;
         color: rgba(38, 38, 38, 0.54);
         font-size: 11px;
         font-weight: 800;
@@ -269,9 +281,12 @@ def build_resume_html(data: CVData) -> str:
       }}
 
       .timeline-body {{
-        display: grid;
-        gap: 8px;
+        display: block;
         padding-left: 26px;
+      }}
+
+      .timeline-body > * + * {{
+        margin-top: 8px;
       }}
 
       .entry-heading {{
@@ -297,6 +312,7 @@ def build_resume_html(data: CVData) -> str:
       }}
 
       .timeline-highlights {{
+        margin-bottom: 0;
         padding-left: 18px;
       }}
 
@@ -305,8 +321,11 @@ def build_resume_html(data: CVData) -> str:
       }}
 
       .stack-list {{
-        display: grid;
-        gap: 12px;
+        display: block;
+      }}
+
+      .stack-list > * + * {{
+        margin-top: 12px;
       }}
 
       .entry-card,
@@ -315,7 +334,9 @@ def build_resume_html(data: CVData) -> str:
         border: 1px solid rgba(38, 38, 38, 0.1);
         border-radius: 22px;
         background: #ffffff;
+        page-break-inside: avoid;
         break-inside: avoid;
+        break-inside: avoid-page;
       }}
 
       .entry-card {{
@@ -331,6 +352,10 @@ def build_resume_html(data: CVData) -> str:
       .card-stack {{
         display: grid;
         gap: 6px;
+      }}
+
+      .page-end-spacer {{
+        height: 6mm;
       }}
 
       @media print {{
@@ -369,6 +394,8 @@ def build_resume_html(data: CVData) -> str:
             {education_markup}
           </section>
         </section>
+
+        <div class="page-end-spacer" aria-hidden="true"></div>
       </article>
     </main>
   </body>

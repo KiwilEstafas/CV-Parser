@@ -550,6 +550,10 @@
   box-shadow: 0 12px 26px var(--color-shadow);
 }
 
+.action-button.is-loading {
+  opacity: 0.88;
+}
+
 @media (max-width: 1080px) {
   .editorial-main-grid {
     grid-template-columns: 1fr;

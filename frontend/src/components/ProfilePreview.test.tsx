@@ -19,6 +19,7 @@ describe("ProfilePreview", () => {
         data={null}
         errorMessage={null}
         hasParsedData={false}
+        isDownloading={false}
         isLoading
         onDownload={vi.fn()}
       />,
@@ -48,6 +49,7 @@ describe("ProfilePreview", () => {
         data={data}
         errorMessage={null}
         hasParsedData
+        isDownloading={false}
         isLoading={false}
         onDownload={vi.fn()}
       />,
@@ -89,6 +91,7 @@ describe("ProfilePreview", () => {
         data={data}
         errorMessage={null}
         hasParsedData
+        isDownloading={false}
         isLoading={false}
         onDownload={vi.fn()}
       />,
@@ -97,5 +100,24 @@ describe("ProfilePreview", () => {
     expect(screen.getByText(copy.preview.missingSkillsTitle)).toBeInTheDocument();
     expect(screen.getByText(copy.preview.missingExperienceTitle)).toBeInTheDocument();
     expect(screen.getByText(copy.preview.missingEducationTitle)).toBeInTheDocument();
+  });
+
+  it("shows a downloading state while the pdf export is in progress", () => {
+    mockProfileAnimationFetch();
+
+    render(
+      <ProfilePreview
+        data={createCvData()}
+        errorMessage={null}
+        hasParsedData
+        isDownloading
+        isLoading={false}
+        onDownload={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: copy.preview.downloadingButton }),
+    ).toBeDisabled();
   });
 });

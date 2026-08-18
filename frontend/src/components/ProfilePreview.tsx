@@ -13,6 +13,7 @@ type ProfilePreviewProps = {
   errorMessage: string | null;
   hasParsedData: boolean;
   isDownloadDisabled?: boolean;
+  isDownloading?: boolean;
   isLoading: boolean;
   onDownload: () => void;
 };
@@ -22,6 +23,7 @@ export function ProfilePreview({
   errorMessage,
   hasParsedData,
   isDownloadDisabled = true,
+  isDownloading = false,
   isLoading,
   onDownload,
 }: ProfilePreviewProps) {
@@ -97,12 +99,15 @@ export function ProfilePreview({
 
       <div className="action-strip">
         <button
-          className="action-button is-primary"
-          disabled={isDownloadDisabled}
+          aria-busy={isDownloading || undefined}
+          className={`action-button is-primary ${isDownloading ? "is-loading" : ""}`}
+          disabled={isDownloadDisabled || isDownloading}
           onClick={onDownload}
           type="button"
         >
-          {copy.preview.downloadButton}
+          {isDownloading
+            ? copy.preview.downloadingButton
+            : copy.preview.downloadButton}
         </button>
       </div>
     </section>
