@@ -11,6 +11,20 @@ vi.mock("lottie-react", () => ({
     }),
 }));
 
+if (!("createObjectURL" in URL)) {
+  Object.defineProperty(URL, "createObjectURL", {
+    configurable: true,
+    value: vi.fn(() => "blob:mock-url"),
+  });
+}
+
+if (!("revokeObjectURL" in URL)) {
+  Object.defineProperty(URL, "revokeObjectURL", {
+    configurable: true,
+    value: vi.fn(),
+  });
+}
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
