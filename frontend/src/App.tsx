@@ -3,7 +3,6 @@ import { ProfilePreview } from "./components/ProfilePreview";
 import { UploadPanel } from "./components/UploadPanel";
 import { copy } from "./i18n";
 import {
-  buildProfileDownload,
   normalizeApiErrorMessage,
   validateUploadFile,
 } from "./utils/cv";
@@ -76,18 +75,16 @@ export default function App() {
     }
 
     const fileName = createDownloadName(cvData, selectedFileName);
-    const blob = new Blob([buildProfileDownload(cvData)], {
-      type: "text/plain;charset=utf-8",
-    });
-    const blobUrl = URL.createObjectURL(blob);
-    const downloadLink = document.createElement("a");
+    const previousTitle = document.title;
+    const nextTitle = `${fileName}.pdf`;
+    const restoreTitle = () => {
+      document.title = previousTitle;
+      window.removeEventListener("afterprint", restoreTitle);
+    };
 
-    downloadLink.href = blobUrl;
-    downloadLink.download = `${fileName}.txt`;
-    document.body.append(downloadLink);
-    downloadLink.click();
-    downloadLink.remove();
-    URL.revokeObjectURL(blobUrl);
+    document.title = nextTitle;
+    window.addEventListener("afterprint", restoreTitle);
+    window.print();
   };
 
   return (
@@ -105,6 +102,7 @@ export default function App() {
           data={cvData}
           errorMessage={errorMessage}
           hasParsedData={hasParsedData}
+          isDownloadDisabled={!cvData || isLoading}
           isLoading={isLoading}
           onDownload={handleDownload}
         />
