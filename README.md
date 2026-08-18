@@ -28,6 +28,7 @@ Install these tools before running the project:
 Current frontend dependencies:
 
 - `lottie-react`
+- `lucide-react`
 - `react`
 - `react-dom`
 - `vite`
@@ -157,7 +158,7 @@ uvicorn app.main:app --reload
 
 - The current MVP is only `PDF only`.
 - The profile visual on the right side now uses a Lottie animation rendered from `frontend/public/assets/Person - profile.json`.
-- The frontend depends on `lottie-react`, so anyone running the UI should install frontend packages with `npm install` inside `frontend/`.
+- The frontend depends on `lottie-react` for animations and `lucide-react` for section/contact icons, so anyone running the UI should install frontend packages with `npm install` inside `frontend/`.
 - `PyMuPDF` is installed with `pip install pymupdf`, but it is already included in `backend/requirements.txt`.
 - If `PyMuPDF` gives installation issues on your machine, verify your Python version first.
 - Do not commit `.env`, `.venv`, `node_modules`, or build output folders.

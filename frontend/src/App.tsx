@@ -2,14 +2,17 @@ import { useState } from "react";
 import { ProfilePreview } from "./components/ProfilePreview";
 import { UploadPanel } from "./components/UploadPanel";
 import { copy } from "./i18n";
-import { buildProfileDownload } from "./utils/cv";
+import {
+  buildProfileDownload,
+  normalizeApiErrorMessage,
+  validateUploadFile,
+} from "./utils/cv";
 import type { CVData, ParseResponse } from "./types/cv";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
 
 export default function App() {
   const [cvData, setCvData] = useState<CVData | null>(null);
-  const [warnings, setWarnings] = useState<string[]>([]);
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -19,13 +22,18 @@ export default function App() {
     setSelectedFileName(file.name);
     setErrorMessage(null);
 
-    if (!file.name.toLowerCase().endsWith(".pdf")) {
-      setErrorMessage(copy.app.onlyPdfError);
+    const validationError = validateUploadFile(file);
+
+    if (validationError) {
+      setCvData(null);
+      setHasParsedData(false);
+      setErrorMessage(validationError);
       return;
     }
 
     setIsLoading(true);
-    setWarnings([]);
+    setCvData(null);
+    setHasParsedData(false);
 
     try {
       const formData = new FormData();
@@ -50,9 +58,10 @@ export default function App() {
       }
 
       setCvData(payload.data);
-      setWarnings(payload.warnings ?? payload.data.warnings ?? []);
       setHasParsedData(true);
     } catch (error) {
+      setCvData(null);
+      setHasParsedData(false);
       setErrorMessage(
         error instanceof Error ? error.message : copy.app.genericParseError,
       );
@@ -94,9 +103,10 @@ export default function App() {
 
         <ProfilePreview
           data={cvData}
+          errorMessage={errorMessage}
+          hasParsedData={hasParsedData}
           isLoading={isLoading}
           onDownload={handleDownload}
-          warnings={warnings}
         />
       </div>
     </main>
@@ -110,7 +120,7 @@ function readErrorMessage(payload: ParseResponse | { detail?: string } | null) {
     typeof payload.detail === "string" &&
     payload.detail.trim().length > 0
   ) {
-    return payload.detail;
+    return normalizeApiErrorMessage(payload.detail);
   }
 
   return copy.app.parseFallbackError;

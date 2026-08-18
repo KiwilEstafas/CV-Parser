@@ -15,6 +15,7 @@ React application for uploading CVs, reviewing extracted data, and showing a red
 - `react`
 - `react-dom`
 - `lottie-react`
+- `lucide-react`
 
 Install everything with:
 
@@ -29,6 +30,10 @@ Place UI assets in `frontend/public/assets/`.
 Current animated profile asset:
 
 - `Person - profile.json` for the right-side profile visual rendered with Lottie
+
+Current icon source:
+
+- `lucide-react` for section and contact icons in the profile preview
 
 Current background asset:
 

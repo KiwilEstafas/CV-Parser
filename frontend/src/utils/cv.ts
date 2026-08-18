@@ -6,6 +6,13 @@ import type {
   ExtraSectionKind,
 } from "../types/cv";
 
+const ALLOWED_UPLOAD_MIME_TYPES = new Set([
+  "application/pdf",
+  "application/x-pdf",
+]);
+
+export const MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024;
+
 const EMPTY_CV_DATA: CVData = {
   name: null,
   personal_info: {
@@ -35,6 +42,45 @@ const SECTION_META: Array<{ kind: ExtraSectionKind; label: string }> = [
 
 export function getNextSectionMeta(index: number) {
   return SECTION_META[index % SECTION_META.length];
+}
+
+export function validateUploadFile(file: File) {
+  const fileName = file.name.toLowerCase();
+
+  if (!fileName.endsWith(".pdf")) {
+    return copy.app.onlyPdfError;
+  }
+
+  if (file.type && !ALLOWED_UPLOAD_MIME_TYPES.has(file.type)) {
+    return copy.app.invalidPdfTypeError;
+  }
+
+  if (file.size <= 0) {
+    return copy.app.emptyFileError;
+  }
+
+  if (file.size > MAX_UPLOAD_SIZE_BYTES) {
+    return copy.app.fileTooLargeError;
+  }
+
+  return null;
+}
+
+export function normalizeApiErrorMessage(message: string) {
+  const trimmedMessage = message.trim();
+
+  if (!trimmedMessage) {
+    return copy.app.parseFallbackError;
+  }
+
+  if (/^failed to parse resume:/i.test(trimmedMessage)) {
+    const nestedMessage = trimmedMessage.replace(/^failed to parse resume:\s*/i, "");
+    const translatedNestedMessage = translateKnownMessage(nestedMessage);
+
+    return translatedNestedMessage ?? copy.app.genericParseError;
+  }
+
+  return translateKnownMessage(trimmedMessage) ?? trimmedMessage;
 }
 
 export function addPlaceholderSection(
@@ -166,4 +212,43 @@ function getBestName(data: CVData) {
   return fullName && fullName.trim().length > 0
     ? fullName
     : copy.download.fallbackName;
+}
+
+function translateKnownMessage(message: string) {
+  if (/only pdf files are supported/i.test(message)) {
+    return copy.app.onlyPdfError;
+  }
+
+  if (/this file does not look like a valid pdf/i.test(message)) {
+    return copy.app.invalidPdfTypeError;
+  }
+
+  if (/no file uploaded/i.test(message)) {
+    return copy.app.noFileUploadedError;
+  }
+
+  if (
+    /file size exceeds the maximum allowed size/i.test(message) ||
+    /content of the uploaded file exceeds the maximum allowed size/i.test(message)
+  ) {
+    return copy.app.fileTooLargeError;
+  }
+
+  if (/uploaded file is empty/i.test(message)) {
+    return copy.app.emptyFileError;
+  }
+
+  if (/uploaded pdf is empty or invalid/i.test(message)) {
+    return copy.app.invalidPdfContentError;
+  }
+
+  if (/uploaded pdf is corrupted or unreadable/i.test(message)) {
+    return copy.app.unreadablePdfError;
+  }
+
+  if (/extract any text/i.test(message) || /contains readable text/i.test(message)) {
+    return copy.app.noReadableTextError;
+  }
+
+  return null;
 }

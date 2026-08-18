@@ -99,6 +99,9 @@ export function UploadPanel({
   };
 
   const isReady = hasParsedData && !isLoading;
+  const dropzoneButtonLabel = selectedFileName
+    ? copy.upload.replaceFileButton
+    : copy.upload.selectFileButton;
 
   return (
     <section className="upload-stage panel-surface">
@@ -190,7 +193,7 @@ export function UploadPanel({
           <div className="dropzone-copy">
             <p className="dropzone-title">{copy.upload.idleTitle}</p>
             <p className="dropzone-subtitle">{copy.upload.idleDescription}</p>
-            <span className="dropzone-button">{copy.upload.selectFileButton}</span>
+            <span className="dropzone-button">{dropzoneButtonLabel}</span>
             {selectedFileName ? (
               <UploadFileBadge selectedFileName={selectedFileName} />
             ) : null}
@@ -199,7 +202,8 @@ export function UploadPanel({
       </label>
 
       {errorMessage ? (
-        <div className="upload-feedback">
+        <div className="upload-feedback" role="alert">
+          <p className="error-title">{copy.upload.errorTitle}</p>
           <p className="error-caption">{errorMessage}</p>
         </div>
       ) : null}

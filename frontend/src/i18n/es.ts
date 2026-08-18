@@ -1,24 +1,37 @@
 export const es = {
   app: {
-    onlyPdfError: "Por ahora solo podemos procesar archivos PDF.",
-    invalidPayloadError: "No pudimos interpretar el contenido del CV.",
-    genericParseError: "Ocurrio un error al procesar tu CV.",
+    onlyPdfError: "Actualmente solo podemos procesar documentos PDF.",
+    invalidPdfTypeError:
+      "Este archivo no parece ser un PDF válido. Prueba con otro documento.",
+    emptyFileError: "El archivo está vacío. Intenta con un PDF que contenga información.",
+    fileTooLargeError:
+      "El archivo excede nuestro límite de 5 MB. Intenta con una versión más ligera.",
+    noFileUploadedError: "No se ha seleccionado ningún archivo para procesar.",
+    invalidPayloadError: "No sentimos, no pudimos interpretar el contenido del CV.",
+    invalidPdfContentError:
+      "El PDF está vacío o no tiene una estructura válida para ser procesado.",
+    unreadablePdfError:
+      "El PDF está dañado o no se puede leer correctamente.",
+    noReadableTextError:
+      "No encontramos texto legible en ese PDF. Prueba con un archivo más limpio o con texto seleccionable.",
+    genericParseError: "Ocurrió un error al analizar tu CV. Vuelve a intentarlo.",
     parseFallbackError:
-      "No pudimos procesar el PDF. Intenta de nuevo con otro archivo.",
+      "No pudimos procesar el PDF. Intenta nuevamente con otro archivo.",
     downloadFallbackName: "perfil-cv",
   },
   upload: {
-    title: "Analizador de CV y visor de perfiles",
+    title: "Analizador de CV y visualizador de perfiles",
     description:
-      "Sube tu archivo en PDF y obten una lectura estructurada para editar, descargar y seguir enriqueciendo tu perfil para futuros trabajos.",
+      "Sube tu archivo en PDF y obtén una lectura estructurada que puedes editar, descargar y seguir enriqueciendo tu perfil para futuros trabajos.",
     loadingTitle: "Analizando CV...",
     loadingDescription:
-      "El LLM esta escaneando el documento y preparando la informacion.",
+      "Estamos procesando el documento y preparando la información.",
     readyTitle: "CV procesado",
     readyDescription:
-      "Revisa la informacion del lado derecho o vuelve a cargar otro PDF aqui mismo.",
-    idleTitle: "Arrastra o sube aca tu CV",
-    idleDescription: "Por el momento solo se admite formato PDF.",
+      "Revisa la información del lado derecho o vuelve a subir otro PDF aquí mismo.",
+    idleTitle: "Arrastra o sube tu CV aquí",
+    idleDescription: "Por ahora, solo se acepta el formato PDF de hasta 5 MB.",
+    errorTitle: "No pudimos procesar este archivo",
     selectFileButton: "Seleccionar archivo",
     replaceFileButton: "Subir otro CV",
     currentFileLabel: "Archivo actual",
@@ -28,63 +41,100 @@ export const es = {
     profileLabel: "Perfil",
     emptyProfileName: "Nombre del candidato",
     emptySummary:
-      "La informacion extraida del PDF aparecera aqui para que la revises antes de descargarla.",
+      "La información extraída del PDF aparecerá aquí para que la revises antes de descargarla.",
+    missingSummary: "No se detectó un resumen profesional en este CV.",
+    educationIcon: "Ed",
+    statePanel: {
+      emptyTitle: "Tu perfil rediseñado aparecerá aquí",
+      emptyDescription:
+        "Sube un CV en PDF para ver el resumen visual, detectar secciones faltantes y revisar la información antes de continuar.",
+      errorTitle: "No pudimos generar este perfil",
+      errorDescription:
+        "Revisa el error de carga en el lado izquierdo e intenta nuevamente con otro archivo o un PDF más limpio.",
+      loadingTitle: "Preparando vista previa",
+      loadingDescription:
+        "Estamos procesando la extracción para convertir tu CV en este nuevo formato visual.",
+    },
     contactLabels: {
       email: "Correo",
-      phone: "Telefono",
-      location: "Ubicacion",
+      phone: "Teléfono",
+      location: "Ubicación",
       linkedin: "LinkedIn",
       website: "Sitio web",
     },
     contactPlaceholder(label: string) {
-      return `Tu ${label.toLowerCase()} aparecera aqui`;
+      return `Tu ${label.toLowerCase()} aparecerá aquí`;
     },
     sections: {
-      skills: "Skills",
+      skills: "Habilidades",
       experience: "Experiencia",
-      education: "Educacion",
+      education: "Educación",
     },
-    emptySkills: "Las skills detectadas o anadidas se veran en este bloque.",
-    emptyExperienceTitle: "Sin experiencia cargada todavia",
+    emptySkillsTitle: "Aún sin habilidades detectadas",
+    emptySkills: "Las habilidades detectadas o añadidas aparecerán en este bloque.",
+    missingSkillsTitle: "No se detectaron habilidades",
+    missingSkills: "No se encontraron habilidades en este CV.",
+    emptyExperienceTitle: "Sin experiencia cargada todavía",
     emptyExperienceDescription:
-      "Aqui apareceran los roles, empresas y logros mas relevantes.",
-    emptyEducationTitle: "Sin educacion cargada todavia",
+      "Aquí se mostrarán los roles, empresas y logros más relevantes.",
+    missingExperienceTitle: "No se detectó experiencia laboral",
+    missingExperienceDescription:
+      "No se halló experiencia laboral en este CV.",
+    emptyEducationTitle: "Sin educación cargada todavía",
     emptyEducationDescription:
-      "Los estudios, certificados o formacion adicional se veran aca.",
+      "Los estudios, certificados o formación adicional se verán aquí.",
+    missingEducationTitle: "No se detectó educación",
+    missingEducationDescription: "No se encontró educación en este CV.",
     downloadButton: "Descargar documento",
-    warningsTitle: "Revisa estos detalles",
+    statusLabels: {
+      entryIncomplete: "Datos incompletos",
+      fieldMissing: "Sin dato",
+      sectionMissing: "Faltan datos",
+      summaryMissing: "Sin resumen",
+    },
+    reviewTitle: "Datos por revisar",
+    reviewDescription:
+      "Existen campos incompletos o no detectados. Es recomendable revisarlos antes de continuar.",
+    warningMessages: {
+      contact: "No se detectó información de contacto.",
+      education: "No se encontró educación en el CV.",
+      experience: "No se detectó experiencia laboral en el CV.",
+      skills: "No se identificaron habilidades en el CV.",
+      summary: "No se detectó un resumen profesional en el CV.",
+    },
     infoFieldFallbacks: {
       experienceTitle: "Nueva experiencia",
       experienceCompany: "Empresa pendiente",
-      educationTitle: "Nueva formacion",
-      educationInstitution: "Institucion pendiente",
+      educationTitle: "Nueva formación",
+      educationInstitution: "Institución pendiente",
       datesPending: "Fechas por confirmar",
-      entryPlaceholder: "Agrega logros o responsabilidades aqui.",
+      timelineYearFallback: "Año",
+      entryPlaceholder: "Agrega logros o responsabilidades aquí.",
     },
   },
   download: {
     fallbackName: "Sin nombre",
     noSummary: "Sin resumen disponible",
-    noData: "Sin dato",
-    noSkills: "Sin skills",
-    noExperience: "Sin experiencia",
-    noEducation: "Sin educacion",
+    noData: "Sin dato para mostrar",
+    noSkills: "Sin habilidades para mostrar",
+    noExperience: "Sin experiencia para mostrar",
+    noEducation: "Sin educación para mostrar",
     roleFallback: "Rol",
     companyFallback: "Empresa",
-    educationFallback: "Formacion",
-    institutionFallback: "Institucion",
+    educationFallback: "Formación",
+    institutionFallback: "Institución",
     sections: {
       name: "Nombre",
       summary: "Resumen",
       contact: "Contacto",
       email: "Correo",
-      phone: "Telefono",
-      location: "Ubicacion",
+      phone: "Teléfono",
+      location: "Ubicación",
       linkedin: "LinkedIn",
       website: "Sitio web",
-      skills: "Skills",
+      skills: "Habilidades",
       experience: "Experiencia",
-      education: "Educacion",
+      education: "Educación",
     },
   },
 } as const;

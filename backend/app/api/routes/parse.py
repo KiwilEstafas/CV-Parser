@@ -10,7 +10,7 @@ ALLOWED_CONTENT_TYPES = {
     "application/x-pdf",
     "application/octet-stream",
 }
-MAX_FILE_SIZE_MB = 10 * 1024 * 1024  # Maximum file size in megabytes
+MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024  # Maximum file size in bytes
 
 
 @router.post(
@@ -23,7 +23,7 @@ async def parse_cv(file: UploadFile = File(...)) -> ParseResponse:
     if file.content_type not in ALLOWED_CONTENT_TYPES:
         raise HTTPException(status_code=400, detail="Only PDF files are supported")
 
-    if file.size > MAX_FILE_SIZE_MB:
+    if file.size > MAX_FILE_SIZE_BYTES:
         raise HTTPException(
             status_code=400, detail="File size exceeds the maximum allowed size."
         )
@@ -33,7 +33,7 @@ async def parse_cv(file: UploadFile = File(...)) -> ParseResponse:
     if not pdf_bytes:
         raise HTTPException(status_code=400, detail="Uploaded file is empty")
 
-    if len(pdf_bytes) > MAX_FILE_SIZE_MB:
+    if len(pdf_bytes) > MAX_FILE_SIZE_BYTES:
         raise HTTPException(
             status_code=400,
             detail="The content of the uploaded file exceeds the maximum allowed size.",
