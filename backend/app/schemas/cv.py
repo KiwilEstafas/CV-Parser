@@ -46,3 +46,8 @@ class ParseResponse(BaseModel):
     data: CVData
     warnings: list[str] = Field(default_factory=list)
     error: str | None = None
+
+
+class ExportPdfRequest(BaseModel):
+    data: CVData
+    file_name: str | None = None

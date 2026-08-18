@@ -17,6 +17,8 @@ export const es = {
     genericParseError: "Ocurrió un error al analizar tu CV. Vuelve a intentarlo.",
     parseFallbackError:
       "No pudimos procesar el PDF. Intenta nuevamente con otro archivo.",
+    exportFallbackError:
+      "No pudimos generar el PDF en este momento. Intenta nuevamente.",
     downloadFallbackName: "perfil-cv",
   },
   upload: {

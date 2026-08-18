@@ -391,10 +391,6 @@
   text-decoration-color: var(--underline-link-hover);
 }
 
-.info-field-link-print {
-  display: none;
-}
-
 .content-section {
   display: grid;
   gap: 16px;

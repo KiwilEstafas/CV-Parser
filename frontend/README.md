@@ -2,13 +2,14 @@
 
 React application for uploading CVs, reviewing extracted data, and showing a redesigned profile view.
 
-## Planned Responsibilities
+## Current Responsibilities
 
 - Upload PDF files
 - Show extraction progress and errors
 - Render the redesigned profile layout
 - Render the right-side profile visual with Lottie JSON
-- Trigger PDF or image download
+- Request the final PDF export from the backend
+- Download the generated PDF file returned by the API
 
 ## Dependencies
 
@@ -48,6 +49,12 @@ Current upload-state assets:
 
 - `Scanner Animation.json` while the LLM is processing the CV
 - `Document.json` when the extraction is ready
+
+## Key Files
+
+- `src/App.tsx` handles upload, parse, and PDF download flow
+- `src/components/ProfilePreview.tsx` wraps the right-side panel in the app
+- `src/components/ResumeLayout.tsx` renders the redesigned CV layout used by the preview
 
 ## Run Locally
 

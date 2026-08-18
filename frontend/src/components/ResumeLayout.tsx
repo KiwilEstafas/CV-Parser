@@ -61,43 +61,39 @@ export function ResumeLayout({
     href: string | null;
     icon: IconName;
     label: string;
-    printValue?: string | null;
     value?: string | null;
   }> = [
-    {
-      href: createContactHref("email", data?.contact.email),
-      icon: "email",
-      label: copy.preview.contactLabels.email,
-      printValue: data?.contact.email,
-      value: data?.contact.email,
-    },
-    {
-      href: null,
-      icon: "phone",
-      label: copy.preview.contactLabels.phone,
-      value: data?.contact.phone,
-    },
-    {
-      href: null,
-      icon: "location",
-      label: copy.preview.contactLabels.location,
-      value: data?.contact.location,
-    },
-    {
-      href: createContactHref("linkedin", data?.contact.linkedin),
-      icon: "linkedin",
-      label: copy.preview.contactLabels.linkedin,
-      printValue: createPrintableLinkValue("linkedin", data?.contact.linkedin),
-      value: data?.contact.linkedin,
-    },
-    {
-      href: createContactHref("website", data?.contact.website),
-      icon: "website",
-      label: copy.preview.contactLabels.website,
-      printValue: createPrintableLinkValue("website", data?.contact.website),
-      value: data?.contact.website,
-    },
-  ];
+      {
+        href: createContactHref("email", data?.contact.email),
+        icon: "email",
+        label: copy.preview.contactLabels.email,
+        value: data?.contact.email,
+      },
+      {
+        href: null,
+        icon: "phone",
+        label: copy.preview.contactLabels.phone,
+        value: data?.contact.phone,
+      },
+      {
+        href: null,
+        icon: "location",
+        label: copy.preview.contactLabels.location,
+        value: data?.contact.location,
+      },
+      {
+        href: createContactHref("linkedin", data?.contact.linkedin),
+        icon: "linkedin",
+        label: copy.preview.contactLabels.linkedin,
+        value: data?.contact.linkedin,
+      },
+      {
+        href: createContactHref("website", data?.contact.website),
+        icon: "website",
+        label: copy.preview.contactLabels.website,
+        value: data?.contact.website,
+      },
+    ];
 
   return (
     <article className="profile-card">
@@ -134,7 +130,6 @@ export function ResumeLayout({
             key={item.label}
             label={item.label}
             placeholder={copy.preview.contactPlaceholder(item.label)}
-            printValue={item.printValue}
             showMissingState={showDataQualityStates}
             value={item.value}
           />
@@ -263,7 +258,6 @@ type InfoFieldProps = {
   icon: IconName;
   label: string;
   placeholder: string;
-  printValue?: string | null;
   showMissingState: boolean;
   value?: string | null;
 };
@@ -273,7 +267,6 @@ function InfoField({
   icon,
   label,
   placeholder,
-  printValue,
   showMissingState,
   value,
 }: InfoFieldProps) {
@@ -296,10 +289,7 @@ function InfoField({
             rel={isExternalLink ? "noreferrer" : undefined}
             target={isExternalLink ? "_blank" : undefined}
           >
-            <span className="info-field-link-screen">{value}</span>
-            <span aria-hidden="true" className="info-field-link-print">
-              {printValue && printValue.trim().length > 0 ? printValue : value}
-            </span>
+            {value}
           </a>
         ) : (
           <span>{value}</span>
@@ -492,19 +482,6 @@ function createContactHref(
 
 function normalizeExternalUrl(value: string) {
   return /^https?:\/\//i.test(value) ? value : `https://${value}`;
-}
-
-function createPrintableLinkValue(
-  kind: "linkedin" | "website",
-  value: string | null | undefined,
-) {
-  if (!value || !value.trim()) {
-    return null;
-  }
-
-  return kind === "linkedin" || kind === "website"
-    ? normalizeExternalUrl(value.trim())
-    : value.trim();
 }
 
 function IconMark({

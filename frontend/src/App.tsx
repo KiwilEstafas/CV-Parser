@@ -14,6 +14,7 @@ export default function App() {
   const [cvData, setCvData] = useState<CVData | null>(null);
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [hasParsedData, setHasParsedData] = useState(false);
 
@@ -69,22 +70,54 @@ export default function App() {
     }
   };
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (!cvData) {
       return;
     }
 
-    const fileName = createDownloadName(cvData, selectedFileName);
-    const previousTitle = document.title;
-    const nextTitle = `${fileName}.pdf`;
-    const restoreTitle = () => {
-      document.title = previousTitle;
-      window.removeEventListener("afterprint", restoreTitle);
-    };
+    setErrorMessage(null);
+    setIsDownloading(true);
 
-    document.title = nextTitle;
-    window.addEventListener("afterprint", restoreTitle);
-    window.print();
+    try {
+      const fileName = createDownloadName(cvData, selectedFileName);
+      const response = await fetch(`${API_BASE_URL}/api/export-pdf`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          data: cvData,
+          file_name: fileName,
+        }),
+      });
+
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as
+          | { detail?: string }
+          | null;
+
+        throw new Error(
+          payload?.detail?.trim() || copy.app.exportFallbackError,
+        );
+      }
+
+      const pdfBlob = await response.blob();
+      const blobUrl = URL.createObjectURL(pdfBlob);
+      const downloadLink = document.createElement("a");
+
+      downloadLink.href = blobUrl;
+      downloadLink.download = `${fileName}.pdf`;
+      document.body.append(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+      URL.revokeObjectURL(blobUrl);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : copy.app.exportFallbackError,
+      );
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   return (
@@ -102,9 +135,11 @@ export default function App() {
           data={cvData}
           errorMessage={errorMessage}
           hasParsedData={hasParsedData}
-          isDownloadDisabled={!cvData || isLoading}
+          isDownloadDisabled={!cvData || isLoading || isDownloading}
           isLoading={isLoading}
-          onDownload={handleDownload}
+          onDownload={() => {
+            void handleDownload();
+          }}
         />
       </div>
     </main>

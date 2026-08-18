@@ -11,6 +11,7 @@ Upload a CV in PDF format, extract structured data, and present it in a redesign
 - Frontend: React + TypeScript + Vite
 - Backend: FastAPI + Pydantic
 - PDF extraction target: PyMuPDF
+- PDF export target: Playwright + Chromium
 - Deployment target: Vercel or Netlify for the frontend, Render or Railway for the backend
 
 ## Prerequisites
@@ -53,6 +54,7 @@ Current backend dependencies:
 - `pydantic`
 - `python-multipart`
 - `PyMuPDF` for PDF text extraction
+- `playwright` for final PDF generation
 
 Install them with:
 
@@ -61,6 +63,7 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+python -m playwright install chromium
 ```
 
 If you want to install the PDF parser manually first, the package command is:
@@ -68,18 +71,6 @@ If you want to install the PDF parser manually first, the package command is:
 ```bash
 pip install pymupdf
 ```
-
-### Likely Next Dependencies
-
-These are not part of the project yet, but are strong candidates for the next implementation steps:
-
-- `axios` or native `fetch` only, for frontend API calls
-- `react-router-dom`, if we split upload and results into separate routes
-- `html2canvas` and `jspdf`, if we export the redesigned profile from the browser
-- `pytest`, for backend parser tests
-- `python-dotenv`, if we load environment variables from the backend
-
-I would keep these out of the first install until we actually need them.
 
 ## Repository Structure
 
@@ -90,14 +81,21 @@ I would keep these out of the first install until we actually need them.
 |   |   |-- api/
 |   |   |   `-- routes/
 |   |   |-- schemas/
+|   |   |-- services/
 |   |   `-- main.py
+|   |-- tests/
 |   |-- requirements.txt
 |   `-- README.md
 |-- frontend/
+|   |-- public/
 |   |-- src/
-|   |   |-- lib/
-|   |   |-- types/
+|   |   |-- components/
+|   |   |-- config/
+|   |   |-- i18n/
 |   |   |-- styles/
+|   |   |-- test/
+|   |   |-- types/
+|   |   `-- utils/
 |   |-- index.html
 |   |-- package.json
 |   |-- tsconfig.json
@@ -106,14 +104,16 @@ I would keep these out of the first install until we actually need them.
 `-- .env.example
 ```
 
-## First Milestone
+## Current Milestones
 
-The first commit establishes:
+The current implementation includes:
 
 - Monorepo structure
 - React app shell
 - FastAPI app shell
-- Shared environment variable example
+- PDF upload and parsing flow
+- Redesigned profile preview in the frontend
+- Backend-generated PDF export with text and links
 
 ## Local Development
 
@@ -146,6 +146,7 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
+python -m playwright install chromium
 uvicorn app.main:app --reload
 ```
 
@@ -154,11 +155,22 @@ uvicorn app.main:app --reload
 - Frontend: `http://localhost:5173`
 - Backend: `http://localhost:8000`
 
+## Current Flow
+
+1. Upload a PDF CV from the frontend.
+2. The frontend sends the file to `POST /api/parse`.
+3. The backend returns structured `CVData`.
+4. The frontend renders the redesigned profile preview.
+5. The frontend sends `CVData` to `POST /api/export-pdf`.
+6. The backend generates and returns the final PDF file.
+
 ## Installation Notes
 
-- The current MVP is only `PDF only`.
-- The profile visual on the right side now uses a Lottie animation rendered from `frontend/public/assets/Person - profile.json`.
-- The frontend depends on `lottie-react` for animations and `lucide-react` for section/contact icons, so anyone running the UI should install frontend packages with `npm install` inside `frontend/`.
-- `PyMuPDF` is installed with `pip install pymupdf`, but it is already included in `backend/requirements.txt`.
-- If `PyMuPDF` gives installation issues on your machine, verify your Python version first.
+- The current MVP is still `PDF only`.
+- The profile visual on the right side uses a Lottie animation rendered from `frontend/public/assets/Person - profile.json`.
+- The frontend depends on `lottie-react` for animations and `lucide-react` for section/contact icons.
+- `PyMuPDF` is included in `backend/requirements.txt`.
+- `playwright` is also included in `backend/requirements.txt`, but you still need to install Chromium locally with `python -m playwright install chromium`.
+- The downloaded PDF layout is generated in `backend/app/services/pdf_exporter.py`.
+- The frontend preview layout is rendered with `frontend/src/components/ResumeLayout.tsx`.
 - Do not commit `.env`, `.venv`, `node_modules`, or build output folders.

@@ -16,17 +16,32 @@ function requestUrl(input: Parameters<typeof fetch>[0]) {
   return input.url;
 }
 
-function mockAppFetch(parseResponse?: Response) {
+function mockAppFetch(options?: {
+  exportResponse?: Response;
+  parseResponse?: Response;
+}) {
   return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const url = requestUrl(input);
 
     if (url.includes("/api/parse")) {
       return (
-        parseResponse ??
+        options?.parseResponse ??
         createJsonResponse({
           data: createCvData(),
           success: true,
           warnings: [],
+        })
+      );
+    }
+
+    if (url.includes("/api/export-pdf")) {
+      return (
+        options?.exportResponse ??
+        new Response(new Blob(["%PDF-1.4"], { type: "application/pdf" }), {
+          headers: {
+            "Content-Type": "application/pdf",
+          },
+          status: 200,
         })
       );
     }
@@ -75,13 +90,13 @@ describe("App", () => {
       name: "Laura Campos",
       summary: "Ingeniera full stack enfocada en producto y experiencia de usuario.",
     });
-    const fetchMock = mockAppFetch(
-      createJsonResponse({
+    const fetchMock = mockAppFetch({
+      parseResponse: createJsonResponse({
         data: parsedData,
         success: true,
         warnings: [],
       }),
-    );
+    });
     const { container } = render(<App />);
     const input = container.querySelector('input[type="file"]');
 
@@ -111,19 +126,27 @@ describe("App", () => {
     });
   });
 
-  it("opens the browser print dialog after preparing the CV", async () => {
+  it("downloads the generated PDF after preparing the CV", async () => {
     const parsedData = createCvData({
       name: "Laura Campos",
     });
-    const printMock = vi.spyOn(window, "print").mockImplementation(() => undefined);
+    const clickMock = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => undefined);
+    const createObjectUrlMock = vi
+      .spyOn(URL, "createObjectURL")
+      .mockReturnValue("blob:resume-pdf");
+    const revokeObjectUrlMock = vi
+      .spyOn(URL, "revokeObjectURL")
+      .mockImplementation(() => undefined);
 
-    mockAppFetch(
-      createJsonResponse({
+    const fetchMock = mockAppFetch({
+      parseResponse: createJsonResponse({
         data: parsedData,
         success: true,
         warnings: [],
       }),
-    );
+    });
 
     const { container } = render(<App />);
     const input = container.querySelector('input[type="file"]');
@@ -154,11 +177,16 @@ describe("App", () => {
 
     fireEvent.click(printButton);
 
-    expect(printMock).toHaveBeenCalledTimes(1);
-    expect(document.title).toBe("laura-campos.pdf");
+    await waitFor(() => {
+      const exportCalls = fetchMock.mock.calls.filter(([request]) =>
+        requestUrl(request).includes("/api/export-pdf"),
+      );
 
-    window.dispatchEvent(new Event("afterprint"));
+      expect(exportCalls).toHaveLength(1);
+    });
 
-    expect(document.title).toBe("CV Parser");
+    expect(clickMock).toHaveBeenCalledTimes(1);
+    expect(createObjectUrlMock).toHaveBeenCalledTimes(1);
+    expect(revokeObjectUrlMock).toHaveBeenCalledWith("blob:resume-pdf");
   });
 });
