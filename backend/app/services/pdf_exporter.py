@@ -56,7 +56,7 @@ def build_resume_html(data: CVData) -> str:
     summary = (
         escape(data.summary.strip())
         if has_text(data.summary)
-        else escape("No se detecto un resumen profesional en este CV.")
+        else escape("No se detectó un resumen profesional en este CV.")
     )
     contact_items = build_contact_items(data)
     skills_markup = build_skills_markup(data)
@@ -390,7 +390,7 @@ def build_resume_html(data: CVData) -> str:
           </div>
 
           <section class="education-section">
-            <h2 class="section-title">Educacion</h2>
+            <h2 class="section-title">Educación</h2>
             {education_markup}
           </section>
         </section>
@@ -411,8 +411,8 @@ def build_contact_items(data: CVData) -> str:
             create_contact_href("email", data.contact.email),
             data.contact.email,
         ),
-        ("Telefono", data.contact.phone, None, data.contact.phone),
-        ("Ubicacion", data.contact.location, None, data.contact.location),
+        ("Teléfono", data.contact.phone, None, data.contact.phone),
+        ("Ubicación", data.contact.location, None, data.contact.location),
         (
             "LinkedIn",
             data.contact.linkedin,
@@ -470,13 +470,11 @@ def build_experience_entry(item: ExperienceItem) -> str:
     )
     role = escape(item.role.strip()) if has_text(item.role) else "Nueva experiencia"
     year = extract_year(item.start_date) or extract_year(item.end_date) or "Año"
-    period = " - ".join(
-        part.strip() for part in [item.start_date, item.end_date] if has_text(part)
-    )
+    period = format_date_range(item.start_date, item.end_date)
 
     if item.highlights:
         highlights = "".join(
-            f"<li>{escape(highlight)}</li>" for highlight in item.highlights[:3]
+            f"<li>{escape(highlight)}</li>" for highlight in item.highlights
         )
         highlights_markup = f'<ul class="timeline-highlights">{highlights}</ul>'
     else:
@@ -511,12 +509,10 @@ def build_education_card(item: EducationItem) -> str:
     institution = (
         escape(item.institution.strip())
         if has_text(item.institution)
-        else "Institucion pendiente"
+        else "Institución pendiente"
     )
     degree = escape(item.degree.strip()) if has_text(item.degree) else "Nueva formación"
-    period = " - ".join(
-        part.strip() for part in [item.start_date, item.end_date] if has_text(part)
-    )
+    period = format_date_range(item.start_date, item.end_date)
     period_markup = (
         f'<span class="card-period">{escape(period)}</span>' if period else ""
     )
@@ -570,6 +566,53 @@ def normalize_external_url(value: str | None) -> str | None:
         if trimmed_value.startswith(("http://", "https://"))
         else f"https://{trimmed_value}"
     )
+
+
+def format_date_range(start_date: str | None, end_date: str | None) -> str:
+    start_label = format_date_label(start_date)
+    end_label = format_date_label(end_date)
+
+    if start_label and end_label:
+        return f"{start_label} - {end_label}"
+
+    return start_label or end_label or ""
+
+
+def format_date_label(value: str | None) -> str | None:
+    if not has_text(value):
+        return None
+
+    trimmed_value = value.strip()
+
+    if trimmed_value.lower() in {"actualidad", "presente", "current", "present"}:
+        return "Actualidad"
+
+    import re
+
+    month_match = re.fullmatch(r"(\d{4})-(0[1-9]|1[0-2])", trimmed_value)
+
+    if month_match:
+        month_labels = [
+            "ene",
+            "feb",
+            "mar",
+            "abr",
+            "may",
+            "jun",
+            "jul",
+            "ago",
+            "sep",
+            "oct",
+            "nov",
+            "dic",
+        ]
+        year, month = month_match.groups()
+        return f"{month_labels[int(month) - 1]} {year}"
+
+    if re.fullmatch(r"(19|20)\d{2}", trimmed_value):
+        return trimmed_value
+
+    return trimmed_value
 
 
 def extract_year(value: str | None) -> str | None:

@@ -27,7 +27,7 @@ export function createCvData(overrides: Partial<CVData> = {}): CVData {
       email: "juan@example.com",
       linkedin: "linkedin.com/in/juan",
       location: "San Jose, Costa Rica",
-      phone: "+506 8888-8888",
+      phone: "+506 (8888) 8888",
       website: "juan.dev",
     },
     education: [

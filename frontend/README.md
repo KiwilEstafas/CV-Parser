@@ -7,6 +7,9 @@ React application for uploading CVs, reviewing extracted data, and showing a red
 - Upload PDF files
 - Show extraction progress and errors
 - Render the redesigned profile layout
+- Allow inline editing of name, summary, contact, skills, experience, and education
+- Validate phone/date fields while editing
+- Keep edits in memory and use them for PDF export
 - Render the right-side profile visual with Lottie JSON
 - Request the final PDF export from the backend
 - Download the generated PDF file returned by the API
@@ -55,6 +58,7 @@ Current upload-state assets:
 - `src/App.tsx` handles upload, parse, and PDF download flow
 - `src/components/ProfilePreview.tsx` wraps the right-side panel in the app
 - `src/components/ResumeLayout.tsx` renders the redesigned CV layout used by the preview
+- `src/utils/cv.ts` contains normalization, inline editing helpers, sorting, and validation logic
 
 ## Run Locally
 
@@ -73,4 +77,10 @@ For a single non-watch run:
 
 ```bash
 npm run test:run
+```
+
+For a frontend type-only verification:
+
+```bash
+.\node_modules\.bin\tsc.cmd --noEmit
 ```

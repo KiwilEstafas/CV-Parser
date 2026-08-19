@@ -3,6 +3,9 @@ import { ProfilePreview } from "./components/ProfilePreview";
 import { UploadPanel } from "./components/UploadPanel";
 import { copy } from "./i18n";
 import {
+  cloneCvData,
+  getCvValidationErrors,
+  normalizeCvData,
   normalizeApiErrorMessage,
   validateUploadFile,
 } from "./utils/cv";
@@ -12,11 +15,16 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, ""
 
 export default function App() {
   const [cvData, setCvData] = useState<CVData | null>(null);
+  const [draftCvData, setDraftCvData] = useState<CVData | null>(null);
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [hasParsedData, setHasParsedData] = useState(false);
+  const activeCvData = isEditMode ? draftCvData ?? cvData : cvData;
+  const validationErrors = activeCvData ? getCvValidationErrors(activeCvData) : null;
+  const hasValidationErrors = Boolean(validationErrors?.hasErrors);
 
   const handleFileUpload = async (file: File) => {
     setSelectedFileName(file.name);
@@ -26,14 +34,18 @@ export default function App() {
 
     if (validationError) {
       setCvData(null);
+      setDraftCvData(null);
       setHasParsedData(false);
+      setIsEditMode(false);
       setErrorMessage(validationError);
       return;
     }
 
     setIsLoading(true);
     setCvData(null);
+    setDraftCvData(null);
     setHasParsedData(false);
+    setIsEditMode(false);
 
     try {
       const formData = new FormData();
@@ -57,11 +69,15 @@ export default function App() {
         throw new Error(copy.app.invalidPayloadError);
       }
 
-      setCvData(payload.data);
+      setCvData(normalizeCvData(payload.data));
+      setDraftCvData(null);
       setHasParsedData(true);
+      setIsEditMode(false);
     } catch (error) {
       setCvData(null);
+      setDraftCvData(null);
       setHasParsedData(false);
+      setIsEditMode(false);
       setErrorMessage(
         error instanceof Error ? error.message : copy.app.genericParseError,
       );
@@ -71,22 +87,29 @@ export default function App() {
   };
 
   const handleDownload = async () => {
-    if (!cvData) {
+    const sourceData = activeCvData;
+
+    if (!sourceData) {
       return;
     }
 
     setErrorMessage(null);
     setIsDownloading(true);
+    const exportData = normalizeCvData(sourceData);
+
+    if (!isEditMode) {
+      setCvData(exportData);
+    }
 
     try {
-      const fileName = createDownloadName(cvData, selectedFileName);
+      const fileName = createDownloadName(exportData, selectedFileName);
       const response = await fetch(`${API_BASE_URL}/api/export-pdf`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          data: cvData,
+          data: exportData,
           file_name: fileName,
         }),
       });
@@ -120,6 +143,36 @@ export default function App() {
     }
   };
 
+  const handleProfileChange = (nextData: CVData) => {
+    if (isEditMode) {
+      setDraftCvData(nextData);
+      return;
+    }
+
+    setCvData(nextData);
+  };
+
+  const handleToggleEditMode = () => {
+    if (!cvData) {
+      return;
+    }
+
+    if (isEditMode) {
+      if (hasValidationErrors) {
+        return;
+      }
+
+      const nextData = normalizeCvData(draftCvData ?? cvData);
+      setCvData(nextData);
+      setDraftCvData(null);
+      setIsEditMode(false);
+      return;
+    }
+
+    setDraftCvData(cloneCvData(cvData));
+    setIsEditMode(true);
+  };
+
   return (
     <main className="app-shell">
       <div className="workspace-grid">
@@ -132,15 +185,27 @@ export default function App() {
         />
 
         <ProfilePreview
-          data={cvData}
+          data={activeCvData}
           errorMessage={errorMessage}
           hasParsedData={hasParsedData}
-          isDownloadDisabled={!cvData || isLoading || isDownloading}
+          isEditDisabled={
+            !activeCvData ||
+            isLoading ||
+            isDownloading ||
+            (isEditMode && hasValidationErrors)
+          }
+          isEditMode={isEditMode}
+          isDownloadDisabled={
+            !activeCvData || isLoading || isDownloading || hasValidationErrors
+          }
           isDownloading={isDownloading}
           isLoading={isLoading}
+          onDataChange={handleProfileChange}
           onDownload={() => {
             void handleDownload();
           }}
+          onToggleEditMode={handleToggleEditMode}
+          validationErrors={validationErrors}
         />
       </div>
     </main>

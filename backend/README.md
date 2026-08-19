@@ -9,6 +9,7 @@ FastAPI service for file upload, text extraction, structured CV parsing, and fin
 - Normalize parsed data into a shared schema
 - Return warnings for missing or uncertain fields
 - Generate the final downloadable PDF from structured `CVData`
+- Keep the exported PDF aligned with the redesigned preview content and section labels
 
 ## Current Routes
 
@@ -32,3 +33,15 @@ uvicorn app.main:app --reload
 - Manual parser install command: `pip install pymupdf`
 - Project install command: `pip install -r requirements.txt`
 - Browser install command for PDF export: `python -m playwright install chromium`
+
+## Run Tests
+
+```bash
+.\.venv\Scripts\python.exe -m pytest
+```
+
+For the PDF exporter only:
+
+```bash
+.\.venv\Scripts\python.exe -m pytest backend/tests/test_pdf_exporter.py
+```

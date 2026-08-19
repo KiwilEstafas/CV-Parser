@@ -19,9 +19,12 @@ describe("ProfilePreview", () => {
         data={null}
         errorMessage={null}
         hasParsedData={false}
+        isEditMode={false}
         isDownloading={false}
         isLoading
+        onDataChange={vi.fn()}
         onDownload={vi.fn()}
+        onToggleEditMode={vi.fn()}
       />,
     );
 
@@ -49,9 +52,12 @@ describe("ProfilePreview", () => {
         data={data}
         errorMessage={null}
         hasParsedData
+        isEditMode={false}
         isDownloading={false}
         isLoading={false}
+        onDataChange={vi.fn()}
         onDownload={vi.fn()}
+        onToggleEditMode={vi.fn()}
       />,
     );
 
@@ -91,9 +97,12 @@ describe("ProfilePreview", () => {
         data={data}
         errorMessage={null}
         hasParsedData
+        isEditMode={false}
         isDownloading={false}
         isLoading={false}
+        onDataChange={vi.fn()}
         onDownload={vi.fn()}
+        onToggleEditMode={vi.fn()}
       />,
     );
 
@@ -110,14 +119,42 @@ describe("ProfilePreview", () => {
         data={createCvData()}
         errorMessage={null}
         hasParsedData
+        isEditMode={false}
         isDownloading
         isLoading={false}
+        onDataChange={vi.fn()}
         onDownload={vi.fn()}
+        onToggleEditMode={vi.fn()}
       />,
     );
 
     expect(
       screen.getByRole("button", { name: copy.preview.downloadingButton }),
     ).toBeDisabled();
+  });
+
+  it("renders inline editors when edit mode is active", () => {
+    mockProfileAnimationFetch();
+
+    render(
+      <ProfilePreview
+        data={createCvData()}
+        errorMessage={null}
+        hasParsedData
+        isEditMode
+        isDownloading={false}
+        isLoading={false}
+        onDataChange={vi.fn()}
+        onDownload={vi.fn()}
+        onToggleEditMode={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByRole("textbox", { name: copy.preview.fieldLabels.fullName }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: copy.preview.finishEditingButton }),
+    ).toBeInTheDocument();
   });
 });

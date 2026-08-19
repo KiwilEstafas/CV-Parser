@@ -72,6 +72,47 @@ export const es = {
       experience: "Experiencia",
       education: "Educación",
     },
+    editButton: "Editar perfil",
+    finishEditingButton: "Guardar cambios",
+    validationTitle: "Hay datos por corregir",
+    validationDescription:
+      "Corrige los campos marcados antes de terminar la edicion o descargar el PDF.",
+    fieldLabels: {
+      fullName: "Nombre completo",
+      summary: "Resumen profesional",
+      email: "Correo",
+      phone: "Teléfono",
+      location: "Ubicación",
+      linkedin: "LinkedIn",
+      website: "Sitio web",
+      company: "Empresa",
+      role: "Cargo",
+      startDate: "Fecha de inicio",
+      endDate: "Fecha de fin",
+      institution: "Institución",
+      degree: "Título o formación",
+      highlight: "Logro o responsabilidad",
+    },
+    actions: {
+      addSkill: "Agregar habilidad",
+      addExperience: "Agregar experiencia",
+      addEducation: "Agregar educación",
+      addHighlight: "Agregar logro",
+      removeSkill: "Eliminar habilidad",
+      removeExperience: "Eliminar experiencia",
+      removeEducation: "Eliminar educación",
+      removeHighlight: "Eliminar logro",
+    },
+    validationMessages: {
+      phoneInvalid:
+        "El teléfono solo puede contener números, espacios, el signo + y paréntesis.",
+      dateOrder:
+        "La fecha de fin no puede ser anterior a la fecha de inicio.",
+      startDateFuture:
+        "La fecha de inicio no puede ser posterior a la fecha actual.",
+      endDateFuture:
+        "La fecha de fin no puede ser posterior a la fecha actual.",
+    },
     emptySkillsTitle: "Aún sin habilidades detectadas",
     emptySkills: "Las habilidades detectadas o añadidas aparecerán en este bloque.",
     missingSkillsTitle: "No se detectaron habilidades",

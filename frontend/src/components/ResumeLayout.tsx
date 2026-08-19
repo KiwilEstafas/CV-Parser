@@ -1,53 +1,70 @@
 import type { ReactNode } from "react";
-import {
-  BriefcaseBusiness,
-  Building2,
-  CodeXml,
-  Globe,
-  Link2,
-  Mail,
-  MapPin,
-  Phone,
-} from "lucide-react";
 import { copy } from "../i18n";
-import type { CVData, EducationItem, ExperienceItem } from "../types/cv";
+import type { CVData } from "../types/cv";
+import {
+  addEducation,
+  addExperience,
+  addExperienceHighlight,
+  addSkill,
+  FIELD_LIMITS,
+  normalizeContactField,
+  normalizeEducationField,
+  normalizeExperienceField,
+  normalizeExperienceHighlight,
+  normalizeFullName,
+  normalizeSkill,
+  normalizeSummary,
+  removeEducation,
+  removeExperience,
+  removeExperienceHighlight,
+  removeSkill,
+  setContactField,
+  setEducationField,
+  setExperienceField,
+  setExperienceHighlight,
+  setFullName,
+  setSkill,
+  setSummary,
+  type CvValidationErrors,
+} from "../utils/cv";
+import { EducationCard } from "./resume-layout/EducationCard";
+import { ExperienceTimelineItem } from "./resume-layout/ExperienceTimelineItem";
+import {
+  EditorField,
+  EditableSkillPill,
+  EmptyBlock,
+  InfoField,
+  ResumeAvatarPlaceholder,
+  SectionActionButton,
+  SectionHeading,
+  createContactHref,
+  getProfileName,
+  hasText,
+  isSoftValue,
+} from "./resume-layout/shared";
 
 type ResumeLayoutProps = {
   data: CVData | null;
   hasParsedData: boolean;
+  isEditMode?: boolean;
   leadingContent?: ReactNode;
+  onDataChange?: (nextData: CVData) => void;
   profileVisual?: ReactNode;
+  validationErrors?: CvValidationErrors | null;
 };
-
-type IconName =
-  | "education"
-  | "email"
-  | "experience"
-  | "linkedin"
-  | "location"
-  | "phone"
-  | "skills"
-  | "website";
-
-const ICONS = {
-  education: Building2,
-  email: Mail,
-  experience: BriefcaseBusiness,
-  linkedin: Link2,
-  location: MapPin,
-  phone: Phone,
-  skills: CodeXml,
-  website: Globe,
-} as const;
 
 export function ResumeLayout({
   data,
   hasParsedData,
+  isEditMode = false,
   leadingContent,
+  onDataChange,
   profileVisual,
+  validationErrors = null,
 }: ResumeLayoutProps) {
   const profileName = getProfileName(data);
   const showDataQualityStates = hasParsedData && Boolean(data);
+  const canEdit = isEditMode && Boolean(data) && Boolean(onDataChange);
   const useCompactCareerLayout =
     showDataQualityStates && (data?.experience.length ?? 0) <= 1;
   const summary = hasText(data?.summary)
@@ -58,42 +75,70 @@ export function ResumeLayout({
   const isSummaryPlaceholder = !hasText(data?.summary) && !showDataQualityStates;
   const summaryMissing = showDataQualityStates && !hasText(data?.summary);
   const contactItems: Array<{
+    errorMessage?: string | null;
+    field: keyof CVData["contact"];
     href: string | null;
-    icon: IconName;
+    icon: Parameters<typeof InfoField>[0]["icon"];
+    inputMode?: "email" | "tel" | "text" | "url";
     label: string;
+    maxLength: number;
     value?: string | null;
   }> = [
       {
+        field: "email",
         href: createContactHref("email", data?.contact.email),
         icon: "email",
+        inputMode: "email",
         label: copy.preview.contactLabels.email,
+        maxLength: FIELD_LIMITS.email,
         value: data?.contact.email,
       },
       {
+        errorMessage: validationErrors?.phone,
+        field: "phone",
         href: null,
         icon: "phone",
+        inputMode: "tel",
         label: copy.preview.contactLabels.phone,
+        maxLength: FIELD_LIMITS.phone,
         value: data?.contact.phone,
       },
       {
+        field: "location",
         href: null,
         icon: "location",
+        inputMode: "text",
         label: copy.preview.contactLabels.location,
+        maxLength: FIELD_LIMITS.location,
         value: data?.contact.location,
       },
       {
+        field: "linkedin",
         href: createContactHref("linkedin", data?.contact.linkedin),
         icon: "linkedin",
+        inputMode: "url",
         label: copy.preview.contactLabels.linkedin,
+        maxLength: FIELD_LIMITS.linkedin,
         value: data?.contact.linkedin,
       },
       {
+        field: "website",
         href: createContactHref("website", data?.contact.website),
         icon: "website",
+        inputMode: "url",
         label: copy.preview.contactLabels.website,
+        maxLength: FIELD_LIMITS.website,
         value: data?.contact.website,
       },
     ];
+
+  const applyChange = (updater: (currentData: CVData) => CVData) => {
+    if (!data || !onDataChange) {
+      return;
+    }
+
+    onDataChange(updater(data));
+  };
 
   return (
     <article className="profile-card">
@@ -106,29 +151,64 @@ export function ResumeLayout({
 
         <div className="profile-headline">
           <p className="profile-label">{copy.preview.profileLabel}</p>
-          <h2>{profileName}</h2>
-          <div className={`summary-panel ${summaryMissing ? "is-missing" : ""}`}>
-            <p
-              className={`summary-copy ${isSummaryPlaceholder ? "is-placeholder" : ""}`}
-            >
-              {summary}
-            </p>
-            {summaryMissing ? (
-              <span className="field-state-pill">
-                {copy.preview.statusLabels.summaryMissing}
-              </span>
-            ) : null}
-          </div>
+
+          {canEdit && data ? (
+            <div className="headline-editor-stack">
+              <InfoFieldEditorName
+                onChange={applyChange}
+                summaryMissing={summaryMissing}
+                value={data}
+              />
+            </div>
+          ) : (
+            <>
+              <h2>{profileName}</h2>
+              <div className={`summary-panel ${summaryMissing ? "is-missing" : ""}`}>
+                <p
+                  className={`summary-copy ${isSummaryPlaceholder ? "is-placeholder" : ""}`}
+                >
+                  {summary}
+                </p>
+                {summaryMissing ? (
+                  <span className="field-state-pill">
+                    {copy.preview.statusLabels.summaryMissing}
+                  </span>
+                ) : null}
+              </div>
+            </>
+          )}
         </div>
       </header>
 
       <div className="info-grid">
         {contactItems.map((item) => (
           <InfoField
+            errorMessage={item.errorMessage}
             href={item.href}
             icon={item.icon}
+            inputMode={item.inputMode}
+            isEditMode={canEdit}
             key={item.label}
             label={item.label}
+            maxLength={item.maxLength}
+            onBlur={
+              canEdit
+                ? () => {
+                  applyChange((currentData) =>
+                    normalizeContactField(currentData, item.field),
+                  );
+                }
+                : undefined
+            }
+            onChange={
+              canEdit
+                ? (value) => {
+                  applyChange((currentData) =>
+                    setContactField(currentData, item.field, value),
+                  );
+                }
+                : undefined
+            }
             placeholder={copy.preview.contactPlaceholder(item.label)}
             showMissingState={showDataQualityStates}
             value={item.value}
@@ -139,21 +219,54 @@ export function ResumeLayout({
       <section className="content-section editorial-stack-band">
         <div className="section-title-row editorial-section-title-row">
           <SectionHeading icon="skills" title={copy.preview.sections.skills} />
+          {canEdit ? (
+            <SectionActionButton
+              label={copy.preview.actions.addSkill}
+              onClick={() => {
+                applyChange((currentData) => addSkill(currentData));
+              }}
+            />
+          ) : null}
         </div>
 
         {data?.skills.length ? (
           <div className="skill-cloud editorial-skill-cloud">
-            {data.skills.map((skill, index) => (
-              <span
-                className={`skill-pill ${isSoftValue(skill) ? "is-placeholder" : ""}`}
-                key={`${skill}-${index}`}
-              >
-                {skill}
-              </span>
-            ))}
+            {data.skills.map((skill, index) =>
+              canEdit ? (
+                <EditableSkillPill
+                  index={index}
+                  key={`skill-${index}`}
+                  onBlur={() => {
+                    applyChange((currentData) => normalizeSkill(currentData, index));
+                  }}
+                  onChange={(value) => {
+                    applyChange((currentData) => setSkill(currentData, index, value));
+                  }}
+                  onRemove={() => {
+                    applyChange((currentData) => removeSkill(currentData, index));
+                  }}
+                  value={skill}
+                />
+              ) : (
+                <span
+                  className={`skill-pill ${isSoftValue(skill) ? "is-placeholder" : ""}`}
+                  key={`${skill}-${index}`}
+                >
+                  {skill}
+                </span>
+              ),
+            )}
           </div>
         ) : (
           <EmptyBlock
+            actionLabel={canEdit ? copy.preview.actions.addSkill : undefined}
+            onAction={
+              canEdit
+                ? () => {
+                  applyChange((currentData) => addSkill(currentData));
+                }
+                : undefined
+            }
             description={showDataQualityStates ? null : copy.preview.emptySkills}
             showMissingState={showDataQualityStates}
             title={
@@ -174,24 +287,117 @@ export function ResumeLayout({
               icon="experience"
               title={copy.preview.sections.experience}
             />
+            {canEdit ? (
+              <SectionActionButton
+                label={copy.preview.actions.addExperience}
+                onClick={() => {
+                  applyChange((currentData) => addExperience(currentData));
+                }}
+              />
+            ) : null}
           </div>
 
           {data?.experience.length ? (
             <div className="timeline-list">
               {data.experience.map((item, index) => (
                 <ExperienceTimelineItem
+                  dateError={validationErrors?.experienceDateOrder[index]}
+                  experienceIndex={index}
+                  isEditMode={canEdit}
                   item={item}
-                  key={`${item.company}-${index}`}
+                  key={`experience-${index}`}
+                  onAddHighlight={
+                    canEdit
+                      ? () => {
+                        applyChange((currentData) =>
+                          addExperienceHighlight(currentData, index),
+                        );
+                      }
+                      : undefined
+                  }
+                  onBlurField={
+                    canEdit
+                      ? (field) => {
+                        applyChange((currentData) =>
+                          normalizeExperienceField(currentData, index, field),
+                        );
+                      }
+                      : undefined
+                  }
+                  onBlurHighlight={
+                    canEdit
+                      ? (highlightIndex) => {
+                        applyChange((currentData) =>
+                          normalizeExperienceHighlight(
+                            currentData,
+                            index,
+                            highlightIndex,
+                          ),
+                        );
+                      }
+                      : undefined
+                  }
+                  onChangeField={
+                    canEdit
+                      ? (field, value) => {
+                        applyChange((currentData) =>
+                          setExperienceField(currentData, index, field, value),
+                        );
+                      }
+                      : undefined
+                  }
+                  onChangeHighlight={
+                    canEdit
+                      ? (highlightIndex, value) => {
+                        applyChange((currentData) =>
+                          setExperienceHighlight(
+                            currentData,
+                            index,
+                            highlightIndex,
+                            value,
+                          ),
+                        );
+                      }
+                      : undefined
+                  }
+                  onRemove={
+                    canEdit
+                      ? () => {
+                        applyChange((currentData) =>
+                          removeExperience(currentData, index),
+                        );
+                      }
+                      : undefined
+                  }
+                  onRemoveHighlight={
+                    canEdit
+                      ? (highlightIndex) => {
+                        applyChange((currentData) =>
+                          removeExperienceHighlight(
+                            currentData,
+                            index,
+                            highlightIndex,
+                          ),
+                        );
+                      }
+                      : undefined
+                  }
                   showMissingState={showDataQualityStates}
                 />
               ))}
             </div>
           ) : (
             <EmptyBlock
+              actionLabel={canEdit ? copy.preview.actions.addExperience : undefined}
+              onAction={
+                canEdit
+                  ? () => {
+                    applyChange((currentData) => addExperience(currentData));
+                  }
+                  : undefined
+              }
               description={
-                showDataQualityStates
-                  ? null
-                  : copy.preview.emptyExperienceDescription
+                showDataQualityStates ? null : copy.preview.emptyExperienceDescription
               }
               showMissingState={showDataQualityStates}
               title={
@@ -210,23 +416,67 @@ export function ResumeLayout({
                 icon="education"
                 title={copy.preview.sections.education}
               />
+              {canEdit ? (
+                <SectionActionButton
+                  label={copy.preview.actions.addEducation}
+                  onClick={() => {
+                    applyChange((currentData) => addEducation(currentData));
+                  }}
+                />
+              ) : null}
             </div>
 
             <div className="stack-list editorial-secondary-list">
               {data?.education.length ? (
                 data.education.map((item, index) => (
                   <EducationCard
+                    dateError={validationErrors?.educationDateOrder[index]}
+                    educationIndex={index}
+                    isEditMode={canEdit}
                     item={item}
-                    key={`${item.institution}-${index}`}
+                    key={`education-${index}`}
+                    onBlurField={
+                      canEdit
+                        ? (field) => {
+                          applyChange((currentData) =>
+                            normalizeEducationField(currentData, index, field),
+                          );
+                        }
+                        : undefined
+                    }
+                    onChangeField={
+                      canEdit
+                        ? (field, value) => {
+                          applyChange((currentData) =>
+                            setEducationField(currentData, index, field, value),
+                          );
+                        }
+                        : undefined
+                    }
+                    onRemove={
+                      canEdit
+                        ? () => {
+                          applyChange((currentData) =>
+                            removeEducation(currentData, index),
+                          );
+                        }
+                        : undefined
+                    }
                     showMissingState={showDataQualityStates}
                   />
                 ))
               ) : (
                 <EmptyBlock
+                  actionLabel={canEdit ? copy.preview.actions.addEducation : undefined}
+                  onAction={
+                    canEdit
+                      ? () => {
+                        applyChange((currentData) => addEducation(currentData));
+                      }
+                      : undefined
+                  }
                   description={
-                    showDataQualityStates
-                      ? null
-                      : copy.preview.emptyEducationDescription
+                    showDataQualityStates ? null : copy.preview.emptyEducationDescription
                   }
                   showMissingState={showDataQualityStates}
                   title={
@@ -244,270 +494,53 @@ export function ResumeLayout({
   );
 }
 
-export function ResumeAvatarPlaceholder() {
-  return (
-    <div className="avatar-placeholder">
-      <span className="avatar-head" />
-      <span className="avatar-body" />
-    </div>
-  );
-}
-
-type InfoFieldProps = {
-  href?: string | null;
-  icon: IconName;
-  label: string;
-  placeholder: string;
-  showMissingState: boolean;
-  value?: string | null;
-};
-
-function InfoField({
-  href,
-  icon,
-  label,
-  placeholder,
-  showMissingState,
+function InfoFieldEditorName({
+  onChange,
+  summaryMissing,
   value,
-}: InfoFieldProps) {
-  const hasValue = Boolean(value && value.trim().length > 0);
-  const isExternalLink = Boolean(href && /^https?:\/\//i.test(href));
-
-  return (
-    <article
-      className={`info-field ${!hasValue && showMissingState ? "is-missing" : ""}`}
-    >
-      <p className="info-field-label">
-        <IconMark className="info-field-icon" name={icon} />
-        <span>{label}</span>
-      </p>
-      {hasValue ? (
-        href ? (
-          <a
-            className="info-field-link"
-            href={href}
-            rel={isExternalLink ? "noreferrer" : undefined}
-            target={isExternalLink ? "_blank" : undefined}
-          >
-            {value}
-          </a>
-        ) : (
-          <span>{value}</span>
-        )
-      ) : showMissingState ? (
-        <span className="field-state-pill">
-          {copy.preview.statusLabels.fieldMissing}
-        </span>
-      ) : (
-        <span className="is-placeholder">{placeholder}</span>
-      )}
-    </article>
-  );
-}
-
-function SectionHeading({
-  icon,
-  title,
 }: {
-  icon: IconName;
-  title: string;
+  onChange: (updater: (currentData: CVData) => CVData) => void;
+  summaryMissing: boolean;
+  value: CVData;
 }) {
   return (
-    <div className="section-heading">
-      <IconMark className="section-heading-icon" name={icon} />
-      <h3>{title}</h3>
-    </div>
-  );
-}
+    <>
+      <EditorField
+        ariaLabel={copy.preview.fieldLabels.fullName}
+        className="headline-editor-field"
+        inputClassName="inline-editor-input inline-editor-input-lg"
+        label={copy.preview.fieldLabels.fullName}
+        maxLength={FIELD_LIMITS.fullName}
+        onBlur={() => {
+          onChange((currentData) => normalizeFullName(currentData));
+        }}
+        onChange={(nextValue) => {
+          onChange((currentData) => setFullName(currentData, nextValue));
+        }}
+        placeholder={copy.preview.emptyProfileName}
+        value={value.name ?? value.personal_info.full_name ?? ""}
+      />
 
-function ExperienceTimelineItem({
-  item,
-  showMissingState,
-}: {
-  item: ExperienceItem;
-  showMissingState: boolean;
-}) {
-  const company = item.company ?? copy.preview.infoFieldFallbacks.experienceCompany;
-  const role = item.role ?? copy.preview.infoFieldFallbacks.experienceTitle;
-  const period = [item.start_date, item.end_date].filter(Boolean).join(" - ");
-  const year = getTimelineYear(item);
-  const isIncomplete =
-    showMissingState &&
-    (!hasText(item.company) || !hasText(item.role) || !hasText(item.start_date));
-
-  return (
-    <article className="timeline-entry">
-      <div className={`timeline-year ${year ? "" : "is-placeholder"}`}>
-        {year || copy.preview.infoFieldFallbacks.timelineYearFallback}
+      <div className={`summary-panel ${summaryMissing ? "is-missing" : ""}`}>
+        <EditorField
+          ariaLabel={copy.preview.fieldLabels.summary}
+          className="summary-editor-field"
+          inputClassName="inline-editor-input inline-editor-textarea"
+          label={copy.preview.fieldLabels.summary}
+          maxLength={FIELD_LIMITS.summary}
+          multiline
+          onBlur={() => {
+            onChange((currentData) => normalizeSummary(currentData));
+          }}
+          onChange={(nextValue) => {
+            onChange((currentData) => setSummary(currentData, nextValue));
+          }}
+          placeholder={copy.preview.missingSummary}
+          value={value.summary ?? ""}
+        />
       </div>
-
-      <div className="timeline-body">
-        <div className="entry-heading-row">
-          <h4 className={isSoftValue(company) ? "is-placeholder" : ""}>
-            {company}
-          </h4>
-          {isIncomplete ? (
-            <span className="entry-state-pill">
-              {copy.preview.statusLabels.entryIncomplete}
-            </span>
-          ) : null}
-        </div>
-        <p className={`timeline-role ${isSoftValue(role) ? "is-placeholder" : ""}`}>
-          {role}
-        </p>
-
-        {period ? <p className="timeline-period">{period}</p> : null}
-
-        {item.highlights.length ? (
-          <ul className="entry-list timeline-highlights">
-            {item.highlights.slice(0, 2).map((highlight, index) => (
-              <li
-                className={isSoftValue(highlight) ? "is-placeholder" : ""}
-                key={`${highlight}-${index}`}
-              >
-                {highlight}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="entry-placeholder">
-            {copy.preview.infoFieldFallbacks.entryPlaceholder}
-          </p>
-        )}
-      </div>
-    </article>
+    </>
   );
 }
 
-function EducationCard({
-  item,
-  showMissingState,
-}: {
-  item: EducationItem;
-  showMissingState: boolean;
-}) {
-  const degree = item.degree ?? copy.preview.infoFieldFallbacks.educationTitle;
-  const institution =
-    item.institution ?? copy.preview.infoFieldFallbacks.educationInstitution;
-  const period = [item.start_date, item.end_date].filter(Boolean).join(" - ");
-  const isIncomplete =
-    showMissingState && (!hasText(item.institution) || !hasText(item.degree));
-
-  return (
-    <article
-      className={`entry-card editorial-secondary-card ${isIncomplete ? "is-missing" : ""}`}
-    >
-      <div className="secondary-card-body">
-        <div className="entry-heading-row">
-          <h4 className={isSoftValue(institution) ? "is-placeholder" : ""}>
-            {institution}
-          </h4>
-          {isIncomplete ? (
-            <span className="entry-state-pill">
-              {copy.preview.statusLabels.entryIncomplete}
-            </span>
-          ) : null}
-        </div>
-        <p className={isSoftValue(degree) ? "is-placeholder" : ""}>{degree}</p>
-        {period ? <span className="secondary-card-period">{period}</span> : null}
-      </div>
-    </article>
-  );
-}
-
-function EmptyBlock({
-  description,
-  showMissingState,
-  title,
-}: {
-  description?: string | null;
-  showMissingState: boolean;
-  title: string;
-}) {
-  return (
-    <article className={`empty-card ${showMissingState ? "is-missing" : ""}`}>
-      <h4>{title}</h4>
-      {description ? <p>{description}</p> : null}
-    </article>
-  );
-}
-
-function getProfileName(data: CVData | null) {
-  if (!data) {
-    return copy.preview.emptyProfileName;
-  }
-
-  const personalName =
-    data.name ??
-    data.personal_info.full_name ??
-    [data.personal_info.first_name, data.personal_info.last_name]
-      .filter(Boolean)
-      .join(" ");
-
-  return personalName && personalName.trim().length > 0
-    ? personalName
-    : copy.preview.emptyProfileName;
-}
-
-function getTimelineYear(item: ExperienceItem) {
-  const detectedYear = extractYear(item.start_date) ?? extractYear(item.end_date);
-  return detectedYear ? String(detectedYear) : null;
-}
-
-function extractYear(value: string | null | undefined) {
-  if (!value) {
-    return null;
-  }
-
-  const match = value.match(/\b(19|20)\d{2}\b/);
-  return match ? Number(match[0]) : null;
-}
-
-function createContactHref(
-  kind: "email" | "linkedin" | "website",
-  value: string | null | undefined,
-) {
-  if (!value || !value.trim()) {
-    return null;
-  }
-
-  const trimmedValue = value.trim();
-
-  if (kind === "email") {
-    return `mailto:${trimmedValue}`;
-  }
-
-  return normalizeExternalUrl(trimmedValue);
-}
-
-function normalizeExternalUrl(value: string) {
-  return /^https?:\/\//i.test(value) ? value : `https://${value}`;
-}
-
-function IconMark({
-  className,
-  name,
-}: {
-  className?: string;
-  name: IconName;
-}) {
-  const Icon = ICONS[name];
-
-  return (
-    <span aria-hidden="true" className={className}>
-      <Icon size={16} strokeWidth={1.8} />
-    </span>
-  );
-}
-
-function hasText(value: string | null | undefined) {
-  return Boolean(value && value.trim().length > 0);
-}
-
-function isSoftValue(value: string | null | undefined) {
-  if (!value) {
-    return false;
-  }
-
-  return /nueva|pendiente|confirmar|construccion/i.test(value);
-}
+export { ResumeAvatarPlaceholder } from "./resume-layout/shared";

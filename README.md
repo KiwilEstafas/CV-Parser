@@ -131,6 +131,9 @@ The current implementation includes:
 - FastAPI app shell
 - PDF upload and parsing flow
 - Redesigned profile preview in the frontend
+- Inline profile editing for summary, contact, skills, experience, and education
+- Live validation for phone numbers and date ranges while editing
+- Month-and-year date inputs with current-month limits
 - Backend-generated PDF export with text and links
 
 ## Local Development
@@ -180,8 +183,17 @@ uvicorn app.main:app --reload
 2. The frontend sends the file to `POST /api/parse`.
 3. The backend returns structured `CVData`.
 4. The frontend renders the redesigned profile preview.
-5. The frontend sends `CVData` to `POST /api/export-pdf`.
-6. The backend generates and returns the final PDF file.
+5. The user can edit the profile inline and save the updated ordering/content in the same preview.
+6. The frontend sends `CVData` to `POST /api/export-pdf`.
+7. The backend generates and returns the final PDF file.
+
+## Verification
+
+Current useful checks:
+
+- Frontend type check: `cd frontend && .\node_modules\.bin\tsc.cmd --noEmit`
+- Frontend tests: `cd frontend && npm run test:run`
+- Backend tests: `.\.venv\Scripts\python.exe -m pytest`
 
 ## Render Deployment Steps
 
@@ -197,6 +209,7 @@ uvicorn app.main:app --reload
 - The current MVP is still `PDF only`.
 - The profile visual on the right side uses a Lottie animation rendered from `frontend/public/assets/Person - profile.json`.
 - The frontend depends on `lottie-react` for animations and `lucide-react` for section/contact icons.
+- The inline editor keeps changes in the frontend session and uses the latest saved profile state for PDF export.
 - `PyMuPDF` is included in `backend/requirements.txt`.
 - `playwright` is also included in `backend/requirements.txt`, but you still need to install Chromium locally with `python -m playwright install chromium`.
 - The downloaded PDF layout is generated in `backend/app/services/pdf_exporter.py`.

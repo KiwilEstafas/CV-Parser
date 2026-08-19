@@ -3,6 +3,7 @@ import { Lottie } from "lottie-react";
 import { APP_ASSETS } from "../config/assets";
 import { copy } from "../i18n";
 import type { CVData } from "../types/cv";
+import type { CvValidationErrors } from "../utils/cv";
 import {
   ResumeAvatarPlaceholder,
   ResumeLayout,
@@ -12,20 +13,30 @@ type ProfilePreviewProps = {
   data: CVData | null;
   errorMessage: string | null;
   hasParsedData: boolean;
+  isEditDisabled?: boolean;
+  isEditMode?: boolean;
   isDownloadDisabled?: boolean;
   isDownloading?: boolean;
   isLoading: boolean;
+  onDataChange: (nextData: CVData) => void;
   onDownload: () => void;
+  onToggleEditMode: () => void;
+  validationErrors?: CvValidationErrors | null;
 };
 
 export function ProfilePreview({
   data,
   errorMessage,
   hasParsedData,
+  isEditDisabled = true,
+  isEditMode = false,
   isDownloadDisabled = true,
   isDownloading = false,
   isLoading,
+  onDataChange,
   onDownload,
+  onToggleEditMode,
+  validationErrors = null,
 }: ProfilePreviewProps) {
   const [showProfileVisual, setShowProfileVisual] = useState(true);
   const [profileAnimationData, setProfileAnimationData] = useState<object | null>(
@@ -36,6 +47,7 @@ export function ProfilePreview({
     data,
     errorMessage,
     isLoading,
+    validationErrors,
   });
 
   useEffect(() => {
@@ -71,6 +83,7 @@ export function ProfilePreview({
       <ResumeLayout
         data={data}
         hasParsedData={hasParsedData}
+        isEditMode={isEditMode}
         leadingContent={
           previewState ? (
             <PreviewStateBanner
@@ -80,6 +93,7 @@ export function ProfilePreview({
             />
           ) : null
         }
+        onDataChange={onDataChange}
         profileVisual={
           showProfileVisual && profileAnimationData ? (
             <Lottie
@@ -95,9 +109,21 @@ export function ProfilePreview({
             <ResumeAvatarPlaceholder />
           )
         }
+        validationErrors={validationErrors}
       />
 
       <div className="action-strip">
+        <button
+          aria-pressed={isEditMode}
+          className={`action-button is-secondary ${isEditMode ? "is-active" : ""}`}
+          disabled={isEditDisabled}
+          onClick={onToggleEditMode}
+          type="button"
+        >
+          {isEditMode
+            ? copy.preview.finishEditingButton
+            : copy.preview.editButton}
+        </button>
         <button
           aria-busy={isDownloading || undefined}
           className={`action-button is-primary ${isDownloading ? "is-loading" : ""}`}
@@ -121,10 +147,13 @@ function PreviewStateBanner({
 }: {
   description: string;
   title: string;
-  variant: "error" | "loading";
+  variant: "error" | "loading" | "warning";
 }) {
   return (
-    <aside className={`preview-state-banner is-${variant}`}>
+    <aside
+      className={`preview-state-banner is-${variant}`}
+      role={variant === "warning" || variant === "error" ? "alert" : undefined}
+    >
       <p className="preview-state-title">{title}</p>
       <p className="preview-state-copy">{description}</p>
     </aside>
@@ -135,10 +164,12 @@ function getPreviewState({
   data,
   errorMessage,
   isLoading,
+  validationErrors,
 }: {
   data: CVData | null;
   errorMessage: string | null;
   isLoading: boolean;
+  validationErrors: CvValidationErrors | null;
 }) {
   if (isLoading) {
     return {
@@ -153,6 +184,15 @@ function getPreviewState({
       description: errorMessage || copy.preview.statePanel.errorDescription,
       title: copy.preview.statePanel.errorTitle,
       variant: "error" as const,
+    };
+  }
+
+  if (data && validationErrors?.hasErrors) {
+    return {
+      description:
+        validationErrors.messages.join(" ") || copy.preview.validationDescription,
+      title: copy.preview.validationTitle,
+      variant: "warning" as const,
     };
   }
 

@@ -56,6 +56,7 @@
   --surface-muted-soft: rgba(241, 238, 237, 0.42);
   --surface-accent: rgba(158, 178, 164, 0.18);
   --surface-accent-soft: rgba(158, 178, 164, 0.08);
+  --surface-warning-soft: rgba(122, 97, 54, 0.09);
   --surface-moss-soft: rgba(187, 191, 180, 0.28);
   --surface-blush: rgba(245, 228, 222, 0.44);
   --surface-blush-strong: rgba(245, 228, 222, 0.62);
