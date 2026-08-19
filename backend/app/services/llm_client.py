@@ -4,7 +4,7 @@ import os
 
 load_dotenv()
 
-DEFAULT_MODEL = os.getenv("OPENROUTER_MODEL", "openai/gpt-oss-20b:free")
+DEFAULT_MODEL = os.getenv("OPENROUTER_MODEL", "openai/gpt-5.4-mini") #paid version
 
 
 def get_llm_client() -> OpenAI:
