@@ -1,6 +1,8 @@
 # Frontend
 
-React application for uploading CVs, reviewing extracted data, and showing a redesigned profile view.
+React application for the CV Parser challenge.
+
+The frontend is responsible for the upload flow, preview and inline editing experience, client-side validation, and triggering the backend PDF export. Edits are kept in browser state for the current session and are used as the source of truth for the exported PDF.
 
 ## Current Responsibilities
 
@@ -60,6 +62,12 @@ Current upload-state assets:
 - `src/components/ResumeLayout.tsx` renders the redesigned CV layout used by the preview
 - `src/utils/cv.ts` contains normalization, inline editing helpers, sorting, and validation logic
 
+## Notes
+
+- The UI validates phone numbers and date ranges before allowing export
+- The preview and the exported PDF share the same `CVData` shape
+- The frontend does not persist user data
+
 ## Run Locally
 
 ```bash
@@ -70,14 +78,11 @@ npm run dev
 ## Run Tests
 
 ```bash
-npm run test
+npm.cmd run test:run
+.\node_modules\.bin\tsc.cmd --noEmit
+npm.cmd run build
 ```
 
-For a single non-watch run:
-
-```bash
-npm run test:run
-```
 
 For a frontend type-only verification:
 
