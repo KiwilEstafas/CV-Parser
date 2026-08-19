@@ -1,21 +1,10 @@
 import json
 import re
-import sys
 import time
-from pathlib import Path
-
-if __package__ in {None, ""}:
-    backend_root = Path(__file__).resolve().parents[2]
-    if str(backend_root) not in sys.path:
-        sys.path.append(str(backend_root))
 
 from app.services.cv_cleaner import clean_cv_text
 from app.services.llm_client import DEFAULT_MODEL, get_llm_client
-from app.services.pdf_reader import (
-    SAMPLE_CV_PATH,
-    extract_text_from_pdf,
-    extract_text_from_pdf_bytes,
-)
+from app.services.pdf_reader import extract_text_from_pdf_bytes
 
 SYSTEM_PROMPT = """
 Extract structured data from resumes.
@@ -94,26 +83,9 @@ def parse_resume_text(cv_text: str, model: str = DEFAULT_MODEL) -> dict:
     return _parse_response_text(response_text)
 
 
-# This function is for testing purposes only. In production, you would typically call parse_resume_text() directly with the extracted text. TO DO: delete this function once testing is complete.
-def parse_resume_from_pdf_path(
-    pdf_path: str = str(SAMPLE_CV_PATH),
-    model: str = DEFAULT_MODEL,
-) -> dict:
-    raw_text = extract_text_from_pdf(pdf_path)
-    return parse_resume_text(raw_text, model=model)
-
-
 def parse_resume_from_pdf_bytes(
     pdf_bytes: bytes,
     model: str = DEFAULT_MODEL,
 ) -> dict:
     raw_text = extract_text_from_pdf_bytes(pdf_bytes)
     return parse_resume_text(raw_text, model=model)
-
-
-if __name__ == "__main__":
-    print(f"Reading PDF from: {SAMPLE_CV_PATH}")
-    script_start = time.time()
-    parsed_resume = parse_resume_from_pdf_path()
-    print(f"Parsing complete in {time.time() - script_start:.2f}s")
-    print(json.dumps(parsed_resume, indent=2, ensure_ascii=False))

@@ -2,11 +2,7 @@ import pymupdf
 
 from pathlib import Path
 
-SAMPLE_CV_PATH = r"C:/Users/pauli/Desktop/CV_Paula_Kvist.pdf"  # Path to the CV file
-
-
-# This is a sample path to a CV file. You can change it to any valid PDF file path for testing.
-def extract_text_from_pdf(pdf_path: str | Path = SAMPLE_CV_PATH) -> str:
+def extract_text_from_pdf(pdf_path: str | Path) -> str:
     pdf_file = Path(pdf_path)
 
     if not pdf_file.exists():

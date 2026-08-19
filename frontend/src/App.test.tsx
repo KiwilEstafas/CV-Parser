@@ -75,7 +75,10 @@ describe("App", () => {
       },
     });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(copy.app.onlyPdfError);
+    const alerts = await screen.findAllByRole("alert");
+    expect(alerts).toHaveLength(2);
+    expect(alerts[0]).toHaveTextContent(copy.app.onlyPdfError);
+    expect(alerts[1]).toHaveTextContent(copy.app.onlyPdfError);
     expect(await screen.findAllByText(copy.app.onlyPdfError)).toHaveLength(2);
 
     const parseCalls = fetchMock.mock.calls.filter(([request]) =>
@@ -352,8 +355,8 @@ describe("App", () => {
     );
 
     expect(
-      screen.getByText(copy.preview.validationMessages.dateOrder),
-    ).toBeInTheDocument();
+      screen.getAllByText(copy.preview.validationMessages.dateOrder),
+    ).toHaveLength(2);
 
     const phoneInput = screen.getByRole("textbox", {
       name: copy.preview.fieldLabels.phone,
